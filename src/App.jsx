@@ -118,12 +118,20 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
   const flatSpacing = isMobile ? 27 : 10.5;
   const initialOffset = isMobile ? -37 : -40;
 
+  const getD = (p) => {
+    const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
+    const centerIdx = scrollP * (total - 1);
+    // Determine mathematical distance from the scroll center
+    let d = index - centerIdx;
+    // Map bounds natively so cards on the far end loop seamlessly backwards instantly joining the circle tail to head
+    if (d > total / 2) d -= total;
+    if (d < -total / 2) d += total;
+    return d;
+  };
+
   const x = useTransform(progress, (p) => {
     const spread = Math.min(Math.max(p / 0.15, 0), 1);
-    const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
-    
-    const centerIdx = scrollP * (total - 1);
-    const d = index - centerIdx;
+    const d = getD(p);
     
     const flatX = d * flatSpacing;
     const clusterOffset = (1 - spread) * initialOffset; 
@@ -137,10 +145,7 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
 
   const z = useTransform(progress, (p) => {
     const spread = Math.min(Math.max(p / 0.15, 0), 1);
-    const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
-    
-    const centerIdx = scrollP * (total - 1);
-    const d = index - centerIdx;
+    const d = getD(p);
     
     const flatZ = Math.abs(d) * -0.5; 
     
@@ -152,10 +157,7 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
 
   const rotateY = useTransform(progress, (p) => {
     const spread = Math.min(Math.max(p / 0.15, 0), 1);
-    const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
-    
-    const centerIdx = scrollP * (total - 1);
-    const d = index - centerIdx;
+    const d = getD(p);
     
     const theta = d * -angleStep; 
     
@@ -163,9 +165,8 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
   });
 
   const zIndex = useTransform(progress, (p) => {
-    const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
-    const centerIdx = scrollP * (total - 1);
-    return Math.round(1000 - Math.abs(index - centerIdx) * 10);
+    const d = getD(p);
+    return Math.round(1000 - Math.abs(d) * 10);
   });
 
   const rawColorPct = useTransform([progress, hoveredIndex], ([p, hIdx]) => {
@@ -179,21 +180,25 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
     
     if (isMobile) {
       if (absD <= 0) return 100;
-      if (absD <= 1) return 100 - (absD * 60);      // 100 -> 40
-      if (absD <= 2) return 40 - ((absD - 1) * 40); // 40 -> 0
+      if (absD <= 1) return 100 - (absD * 60);      
+      if (absD <= 2) return 40 - ((absD - 1) * 40); 
       return 0;
     } else {
-      // Desktop Mapping: 0=100%, 1=55%, 2=25%, >2=0%
       if (absD <= 0) return 100;
-      if (absD <= 1) return 100 - (absD * 45);      // 100 -> 55
-      if (absD <= 2) return 55 - ((absD - 1) * 30); // 55 -> 25
-      if (absD <= 3) return 25 - ((absD - 2) * 25); // 25 -> 0
+      if (absD <= 1) return 100 - (absD * 45);      
+      if (absD <= 2) return 55 - ((absD - 1) * 30); 
+      if (absD <= 3) return 25 - ((absD - 2) * 25); 
       return 0;
     }
   });
 
   const smoothColorPct = useSpring(rawColorPct, { stiffness: 400, damping: 40 });
-  const filter = useTransform(smoothColorPct, pct => `grayscale(${100 - pct}%) contrast(1.05) brightness(1.05)`);
+  
+  // Volumetric Point-Light simulation: center is full brightness, edges sink into 40% darkness
+  const filter = useTransform(smoothColorPct, pct => {
+    const brightness = 0.4 + (pct * 0.006); // 1.0 at center, 0.4 at far edges
+    return `grayscale(${100 - pct}%) contrast(1.05) brightness(${brightness})`;
+  });
 
   return (
     <motion.div
@@ -395,7 +400,7 @@ function App() {
       
       // If horizontal swiping is detected, physically translate that to vertical scroll offset!
       if (Math.abs(deltaX) > 2) {
-         window.scrollBy({ top: deltaX * 3, behavior: 'instant' });
+         window.scrollBy({ top: deltaX * 10, behavior: 'instant' }); // Highly increased touch sensitivity
          lastTouchX = currentX;
       }
     };
@@ -403,7 +408,7 @@ function App() {
     const handleWheel = (e) => {
       // Maps horizontal mouse/trackpad swipe precisely to vertical scroll!
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
-        window.scrollBy({ top: e.deltaX * 1.5, behavior: 'instant' });
+        window.scrollBy({ top: e.deltaX * 5, behavior: 'instant' }); // Increased trackpad sensitivity
       }
     };
 
