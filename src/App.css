@@ -1,0 +1,242 @@
+.app-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.navbar {
+  position: fixed;
+  top: 40px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 50;
+  mix-blend-mode: difference;
+}
+
+.logo {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #fff;
+}
+
+.nav-link {
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  border-bottom: 1px solid currentColor;
+  color: #fff;
+}
+
+.progress-container {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  color: #fff;
+}
+
+.progress-numbers {
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.progress-box {
+  border: 1px solid #fff;
+  padding: 0px 6px;
+  font-size: 0.75rem;
+}
+
+.progress-bars {
+  display: flex;
+  gap: 2px;
+}
+
+.progress-bar {
+  width: 1px;
+  height: 10px;
+  background-color: var(--text-muted);
+  opacity: 0.3;
+  transition: opacity 0.3s, height 0.3s;
+}
+
+.progress-bar.active {
+  opacity: 1;
+  background-color: #fff;
+  height: 12px;
+}
+
+.footer {
+  position: fixed;
+  bottom: 40px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 50;
+  mix-blend-mode: difference;
+  font-size: 0.7rem;
+  letter-spacing: 0.5px;
+  color: #fff;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-left strong {
+  font-weight: 600;
+}
+
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+  gap: 2px;
+}
+
+/* CAROUSEL */
+.carousel-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  perspective: 1000px;
+  overflow: hidden;
+  pointer-events: none; /* Let scroll pass to the tall container */
+}
+
+.carousel-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  pointer-events: none; /* Allow hovers to pass through the 2D plane */
+}
+
+.card-container {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 55vh;
+  cursor: pointer;
+  pointer-events: auto; /* Only capture pointer events on the actual 3D cards */
+  transform-style: preserve-3d;
+  transition: opacity 0.5s ease;
+  transform-origin: center center;
+}
+
+.card-container.invisible {
+  opacity: 0;
+}
+
+.card-container.fade-out {
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+.card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  will-change: transform, filter; /* Filter transitions handled fully by 60fps JS Springs */
+}
+
+/* GRAYSCALE EFFECT (Now explicitly controlled by active JS motion springs in App.jsx) */
+
+/* EXPANDED VIEW */
+.expanded-view {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.expanded-title-bg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  text-align: center;
+  font-family: var(--font-hero);
+  font-size: 28vw;
+  font-weight: 400;
+  line-height: 0.8;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 5vw;
+  color: var(--accent); /* Wait, the prompt image has some red text for TM, blue for CRSA. We use accent. */
+  z-index: 1;
+  white-space: nowrap;
+}
+
+.expanded-img {
+  position: relative;
+  width: 60vw;
+  height: 60vh;
+  object-fit: cover;
+  z-index: 10;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+}
+
+.expanded-details {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  right: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  color: #0d0d0d;
+  font-size: 0.65rem;
+  z-index: 20;
+}
+
+.detail-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 15%;
+}
+
+.desc-col {
+  width: 25%;
+  text-align: right;
+  align-items: flex-end;
+}
+
+.explore-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.explore-line {
+  width: 1px;
+  height: 40px;
+  background-color: var(--accent);
+}
+
