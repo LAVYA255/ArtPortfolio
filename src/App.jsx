@@ -116,7 +116,7 @@ function Card({ data, index, progress, hoveredIndex, total, isActive, isHidden, 
   const cardWidth = isMobile ? 25 : 10;
   const cardHeight = isMobile ? "40vh" : "55vh";
   const flatSpacing = isMobile ? 27 : 10.5;
-  const initialOffset = isMobile ? -37 : -40;
+  const initialOffset = 0; // Lock the first frame dead center without laterally drifting the array
 
   const getD = (p) => {
     const scrollP = Math.min(Math.max((p - 0.15) / 0.85, 0), 1);
